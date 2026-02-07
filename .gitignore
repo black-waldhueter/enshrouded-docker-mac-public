@@ -1,0 +1,9 @@
+# Local runtime data
+.env
+logs/
+data/
+
+# OS/editor
+.DS_Store
+*.swp
+*.swo
