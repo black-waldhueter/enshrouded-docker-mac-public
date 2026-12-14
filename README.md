@@ -204,6 +204,22 @@ Recommended:
 
 ## Acknowledgements
 
+This project does not invent its building blocks — it stands on the shoulders of these tools and projects:
+
+| Component | Role | Link |
+|---|---|---|
+| **Enshrouded Dedicated Server** | the game & server payload (Windows build run via Wine) | https://enshrouded.com · [Keen Games](https://www.keenhq.com/) |
+| **Steam / Steamworks** | Steam client runtime (`steamclient64.dll`, `tier0_s64.dll`, `vstdlib_s64.dll`, `steam_api64.dll`) required by the server | https://store.steampowered.com |
+| **DepotDownloader (SteamRE)** | downloads/updates the dedicated-server payload from Steam without a full client | https://github.com/SteamRE/DepotDownloader |
+| **Wine** | runs the Windows server binary headless | https://www.winehq.org |
+| **Xvfb / X.Org** | virtual display for the headless Wine process | https://www.x.org/ |
+| **Debian** | base image for both containers (`debian:bookworm-slim`) | https://www.debian.org |
+| **Docker Desktop + Rosetta** | x86/amd64 emulation layer on Apple Silicon | https://www.docker.com → [Rosetta docs](https://docs.docker.com/desktop/apple-silicon/) |
+
+No proprietary game binaries are distributed in this repository — the payload is fetched via DepotDownloader with your own Steam entitlements.
+
+### Development notes
+
 This project was developed with a mix of manual engineering and **AI-assisted implementation/debugging**.
 
 If you fork it, please keep this note (or an equivalent attribution) so users understand the development process and validation context.
