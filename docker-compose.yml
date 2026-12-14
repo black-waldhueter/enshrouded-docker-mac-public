@@ -1,50 +1,58 @@
+# Enshrouded Dedicated Server - Wine64 (Apple Silicon via linux/amd64)
+# Framework-Projekt: Steuerung läuft über ./run.sh in diesem Ordner.
 services:
-  enshrouded:
+  gameserver:
     build:
       context: .
       dockerfile: Dockerfile
+    image: ${IMAGE_NAME:-enshrouded-server:latest}
+    container_name: ${CONTAINER_NAME:-enshrouded-server}
     platform: linux/amd64
-    container_name: enshrouded-mac
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       TZ: ${TZ:-Europe/Berlin}
       WINEARCH: win64
-      WINEDEBUG: -all
+      # Debug: err-Kanal sichtbar, fixme/warn/trace aus (kein Feuerhose)
+      WINEDEBUG: "fixme-all,warn-all,trace-all"
+      # Wenn alles stabil läuft: auf "-all" setzen für weniger Spam.
       WINEPREFIX: /home/steam/compatdata/wineprefix
+      STEAM_COMPAT_CLIENT_INSTALL_PATH: /home/steam/steamclient
+      # Wine-Stabilisatoren (bewährt aus der vorherigen, laufenden Installation:
+      # ohne diese stirbt Wine unter qemu-Emulation beim Prefix-Init)
       WINEESYNC: "0"
       WINEFSYNC: "0"
       WINE_DISABLE_WRITE_WATCH: "1"
-      ENSHROUDED_APPID: "2278520"
-      STEAM_COMPAT_CLIENT_INSTALL_PATH: /home/steam/steamclient
-
-      # Optional: .env-driven overrides for ./data/server/enshrouded_server.json
-      ENSHROUDED_SERVER_NAME: ${ENSHROUDED_SERVER_NAME:-}
-      ENSHROUDED_SERVER_SLOTS: ${ENSHROUDED_SERVER_SLOTS:-}
-      ENSHROUDED_QUERY_PORT: ${ENSHROUDED_QUERY_PORT:-}
-
-      # Optional: if you change exposed ports, you can also set these.
-      # start.sh will use ENSHROUDED_PORT_QUERY as fallback for ENSHROUDED_QUERY_PORT.
-      ENSHROUDED_PORT_QUERY: ${ENSHROUDED_PORT_QUERY:-}
-      ENSHROUDED_PORT_GAME: ${ENSHROUDED_PORT_GAME:-}
-      ENSHROUDED_PASSWORD_ADMIN: ${ENSHROUDED_PASSWORD_ADMIN:-}
-      ENSHROUDED_PASSWORD_FRIEND: ${ENSHROUDED_PASSWORD_FRIEND:-}
-      ENSHROUDED_PASSWORD_GUEST: ${ENSHROUDED_PASSWORD_GUEST:-}
-      ENSHROUDED_PASSWORD_VISITOR: ${ENSHROUDED_PASSWORD_VISITOR:-}
     volumes:
-      - ./data/server:/mnt/enshrouded/server
-      - ./data/persistentdata:/mnt/enshrouded/persistentdata
-      - ./data/compatdata:/home/steam/compatdata
-      - ./data/steamclient:/home/steam/steamclient
+      # Spiel-Installation (DepotDownloader schreibt hier beim Start)
+      - ./data/server-files:/mnt/enshrouded/server
+      # start.sh direkt mounten: Fixes greifen nach 'up' OHNE Rebuild
+      - ./scripts/start.sh:/opt/bin/start.sh:ro
+      # Save-Games/Weltdaten (Host; iCloud-Sync = Online-Backup)
+      - ${SAVES_DIR:-./data/saves}:/mnt/enshrouded/saves
+      # Wine-Prefix + Steam-Client: NAMED VOLUMES (beweis 23:07: Bind-Mount-Ordner
+      # erscheinen bei Container-Neustart als root - wineserver verweigert dann
+      # 'is not owned by you'. Named Volumes behalten die UID des Erstellers)
+      - wineprefix_data:/home/steam/compatdata
+      - steamclient_data:/home/steam/steamclient
     ports:
-      # You can change the ports via .env. Default: 15637-15638/udp
-      - "${ENSHROUDED_PORT_QUERY:-15637}:${ENSHROUDED_PORT_QUERY:-15637}/udp"
-      - "${ENSHROUDED_PORT_GAME:-15638}:${ENSHROUDED_PORT_GAME:-15638}/udp"
+      # Query-Port (Server-Browser) + Game-Port; Standard: 15636/15637 UDP
+      - "${GAME_PORT:-15637}:${GAME_PORT:-15637}/udp"
+      - "${GAME_PORT_GAME:-15636}:${GAME_PORT_GAME:-15636}/udp"
+    deploy:
+      resources:
+        limits:
+          memory: ${MEMORY_LIMIT:-12G}
+        reservations:
+          memory: ${MEMORY_RESERVATION:-4G}
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    stop_grace_period: 30s
 
-  enshrouded-update:
-    profiles: ["manual"]
-    build:
-      context: .
-      dockerfile: Dockerfile.depotdownloader
-    platform: linux/arm64
-    volumes:
-      - ./data/server:/mnt/enshrouded/server
+volumes:
+  wineprefix_data:
+  steamclient_data:
