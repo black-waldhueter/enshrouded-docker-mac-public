@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     platform: linux/amd64
-    container_name: enshrouded-m4
+    container_name: enshrouded-mac
     restart: unless-stopped
     environment:
       TZ: ${TZ:-Europe/Berlin}
@@ -16,16 +16,29 @@ services:
       WINE_DISABLE_WRITE_WATCH: "1"
       ENSHROUDED_APPID: "2278520"
       STEAM_COMPAT_CLIENT_INSTALL_PATH: /home/steam/steamclient
+
+      # Optional: .env-driven overrides for ./data/server/enshrouded_server.json
+      ENSHROUDED_SERVER_NAME: ${ENSHROUDED_SERVER_NAME:-}
+      ENSHROUDED_SERVER_SLOTS: ${ENSHROUDED_SERVER_SLOTS:-}
+      ENSHROUDED_QUERY_PORT: ${ENSHROUDED_QUERY_PORT:-}
+
+      # Optional: if you change exposed ports, you can also set these.
+      # start.sh will use ENSHROUDED_PORT_QUERY as fallback for ENSHROUDED_QUERY_PORT.
+      ENSHROUDED_PORT_QUERY: ${ENSHROUDED_PORT_QUERY:-}
+      ENSHROUDED_PORT_GAME: ${ENSHROUDED_PORT_GAME:-}
+      ENSHROUDED_PASSWORD_ADMIN: ${ENSHROUDED_PASSWORD_ADMIN:-}
+      ENSHROUDED_PASSWORD_FRIEND: ${ENSHROUDED_PASSWORD_FRIEND:-}
+      ENSHROUDED_PASSWORD_GUEST: ${ENSHROUDED_PASSWORD_GUEST:-}
+      ENSHROUDED_PASSWORD_VISITOR: ${ENSHROUDED_PASSWORD_VISITOR:-}
     volumes:
       - ./data/server:/mnt/enshrouded/server
       - ./data/persistentdata:/mnt/enshrouded/persistentdata
       - ./data/compatdata:/home/steam/compatdata
       - ./data/steamclient:/home/steam/steamclient
     ports:
-      - "15636:15636/udp"
-      - "15637:15637/udp"
-      - "15636:15636/tcp"
-      - "15637:15637/tcp"
+      # You can change the ports via .env. Default: 15637-15638/udp
+      - "${ENSHROUDED_PORT_QUERY:-15637}:${ENSHROUDED_PORT_QUERY:-15637}/udp"
+      - "${ENSHROUDED_PORT_GAME:-15638}:${ENSHROUDED_PORT_GAME:-15638}/udp"
 
   enshrouded-update:
     profiles: ["manual"]

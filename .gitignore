@@ -7,3 +7,9 @@ data/
 .DS_Store
 *.swp
 *.swo
+
+# Local backups / checkpoints (contain server data incl. passwords)
+backups/
+.state/
+checkpoints/
+*.tgz

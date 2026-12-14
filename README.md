@@ -44,33 +44,94 @@ Enshrouded dedicated hosting on Apple Silicon is hard because the server payload
 - `scripts/update.sh` → payload update + Steam runtime DLL checks
 - `run.sh` → operational helper commands
 - `logs/` → host-side command logs
-- `data/server/enshrouded_container_runtime.log` → runtime stdout/stderr capture
+- `data/server/enshrouded_container_runtime.log` → runtime stdout/stderr capture (also visible via `./run.sh logs`)
 
 ---
 
-## Quick Start
+## Quick Start (build locally)
 
 ```bash
 cp .env.example .env
+# Optional: edit .env to set server name/slots/password overrides
 ./run.sh update
 ./run.sh build
 ./run.sh up
 ./run.sh logs
 ```
 
+## Configure server name / slots / passwords via .env
+
+The repo ships a default `./data/server/enshrouded_server.json`.
+
+At container start, `scripts/start.sh` will **optionally overwrite** selected fields in that JSON from environment variables (only when the value is non-empty).
+
+1) Copy + edit your `.env`:
+
+```bash
+cp .env.example .env
+nano .env
+```
+
+2) Set any of these (leave empty to keep whatever is in `enshrouded_server.json`):
+
+- `ENSHROUDED_SERVER_NAME`
+- `ENSHROUDED_SERVER_SLOTS`
+- `ENSHROUDED_PORT_QUERY` (optional, also used as fallback for `ENSHROUDED_QUERY_PORT`)
+- `ENSHROUDED_PORT_GAME` (optional)
+- `ENSHROUDED_QUERY_PORT`
+- `ENSHROUDED_PASSWORD_ADMIN`
+- `ENSHROUDED_PASSWORD_FRIEND`
+- `ENSHROUDED_PASSWORD_GUEST`
+- `ENSHROUDED_PASSWORD_VISITOR`
+
+3) Restart:
+
+```bash
+./run.sh down
+./run.sh up
+./run.sh logs
+```
+
+### Optional: enshrouded.env (same directory as enshrouded_server.exe)
+
+If you prefer, you can also create `./data/server/enshrouded.env`. The container will read it and only apply variables that are not already set via Docker/Compose.
+
+## Quick Start (use prebuilt Docker Hub images)
+
+Once images are published, you can use the prebuilt image compose file:
+
+```bash
+cp .env.example .env
+mkdir -p data/server data/persistentdata data/compatdata data/steamclient
+
+docker compose -f docker-compose.image.yml --profile manual run --rm enshrouded-update
+docker compose -f docker-compose.image.yml up -d
+docker compose -f docker-compose.image.yml logs -f --tail=200 enshrouded
+```
+
+Docker Hub images:
+- `black-waldhuerter/enshrouded-dedicated-mac-server:latest`
+- `black-waldhuerter/dedicated-mac-updater:latest`
+
 ---
 
 ## Commands
 
 ```bash
-./run.sh update   # Download/update server files
-./run.sh build    # Build runtime image
-./run.sh up       # Start container
-./run.sh logs     # Follow runtime logs
-./run.sh status   # Show service/container state
-./run.sh clean    # Remove one-shot leftover containers
-./run.sh down     # Stop stack
-./run.sh all      # update + build + up + logs
+./run.sh update         # Download/update server files
+./run.sh update-check   # Daily update check helper (restart only if needed)
+./run.sh backup         # Backup persistent data (keeps max 5)
+./run.sh healthcheck    # Basic health signals + recent logs
+./run.sh schedules      # Install launchd schedules (03:00 update-check, 2h backups)
+./run.sh unschedules    # Remove launchd schedules
+
+./run.sh build          # Build runtime image
+./run.sh up             # Start container
+./run.sh logs           # Follow runtime logs
+./run.sh status         # Show service/container state
+./run.sh clean          # Remove one-shot leftover containers
+./run.sh down           # Stop stack
+./run.sh all            # update + build + up + logs
 ```
 
 ---
@@ -79,10 +140,8 @@ cp .env.example .env
 
 Exposed by default:
 
-- UDP `15636`
 - UDP `15637`
-- TCP `15636`
-- TCP `15637`
+- UDP `15638`
 
 Adjust in `docker-compose.yml` if needed.
 

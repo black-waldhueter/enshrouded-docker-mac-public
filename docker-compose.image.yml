@@ -1,0 +1,31 @@
+services:
+  enshrouded:
+    image: black-waldhuerter/enshrouded-dedicated-mac-server:latest
+    platform: linux/amd64
+    container_name: enshrouded-m4
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      WINEARCH: win64
+      WINEDEBUG: -all
+      WINEPREFIX: /home/steam/compatdata/wineprefix
+      WINEESYNC: "0"
+      WINEFSYNC: "0"
+      WINE_DISABLE_WRITE_WATCH: "1"
+      ENSHROUDED_APPID: "2278520"
+      STEAM_COMPAT_CLIENT_INSTALL_PATH: /home/steam/steamclient
+    volumes:
+      - ./data/server:/mnt/enshrouded/server
+      - ./data/persistentdata:/mnt/enshrouded/persistentdata
+      - ./data/compatdata:/home/steam/compatdata
+      - ./data/steamclient:/home/steam/steamclient
+    ports:
+      - "15637:15637/udp"
+      - "15638:15638/udp"
+
+  enshrouded-update:
+    profiles: ["manual"]
+    image: black-waldhuerter/dedicated-mac-updater:latest
+    platform: linux/arm64
+    volumes:
+      - ./data/server:/mnt/enshrouded/server
