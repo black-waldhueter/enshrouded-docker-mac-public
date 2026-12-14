@@ -25,7 +25,7 @@ PUBLISH_PATHS=(
 
 # Defaults
 DEFAULT_OWNER="black-waldhueter"
-DEFAULT_REPO="enshrouded-docker-macmini-public"
+DEFAULT_REPO="enshrouded-docker-mac-public"
 DEFAULT_BRANCH="main"
 
 {
