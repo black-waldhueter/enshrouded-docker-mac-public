@@ -13,7 +13,7 @@ The framework `run.sh` drives the whole automation. Schedule times live in `game
 
 - Time: `game.conf` → `BACKUP_HOUR=5`, `BACKUP_MINUTE=30`
 - Script path: `./run.sh checkpoint` (same operation the agent calls), output `./backups/enshrouded-backup-YYYYMMDD-HHMMSS.tar.gz`
-- Retention: newest `BACKUP_KEEP` archives are kept per archive family (default 10), **older archives are removed automatically**
+- Retention: newest `BACKUP_KEEP` archives are kept per archive family (default 10), **older archives are removed automatically**. The agent jobs run with the default — a custom value can be set in the launchd agent's `EnvironmentVariables` or as a shell override for manual runs; reading it from `.env` is not implemented.
 - Manual listing / restore: `./run.sh backups|list-backups`, `./run.sh restore <file>`
 - Job: LaunchAgent `com.waldhueter.enshrouded.backup`, log: `./logs/com.waldhueter.enshrouded.backup.out.log`
 
@@ -29,8 +29,8 @@ The framework `run.sh` drives the whole automation. Schedule times live in `game
 ```bash
 ./run.sh schedule-status        # what is installed + next run + recent log lines
 ./run.sh schedule-run update    # kick a job manually now
-./run.sh setup                  # (re)install all agents
+./run.sh schedule               # (re)install all agents
 ./run.sh uninstall              # remove agents + stop container
 ```
 
-The agents run in the user's launchd gui domain — installing and running them needs no sudo (the uninstaller's legacy cleanup for `/Library/LaunchDaemons` is the only sudo call that can appear). Keep the project folder outside `~/Documents` (TCC), e.g. `/Users/Shared/Docker/`.
+The agents run in the user's launchd gui domain — installing and running them needs no sudo (the legacy cleanup for old `/Library/LaunchDaemons` entries in `cmd_schedule` is the only sudo call that can appear). Keep the project folder outside `~/Documents` (TCC), e.g. `/Users/Shared/Docker/`.
