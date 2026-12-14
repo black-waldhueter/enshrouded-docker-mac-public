@@ -21,7 +21,7 @@ This is the same setup that runs our live server: the framework drives **hourly 
 - `game.conf` is the game profile (id, name, schedule times, required env keys). `.env` is the container config (container/image name, ports, memory, `SAVES_DIR`, server overrides).
 - `run.sh` is the only operating interface: build/up/down, logs, update flow, backups + restore, and the macOS launchd automation.
 - Update checks run **hourly** (`UPDATE_CHECK_HOURS=1`) and are check-first: a manifest probe compares the current Steam depot against `.last-known-manifest`; the server **restarts only if the manifest changed**.
-- Backups keep the newest N archives (`KEEP_MAX`, default 5) and clean up older ones; pre-update and pre-restart snapshots are cleaned up the same way.
+- Backups keep the newest N archives per archive family (`BACKUP_KEEP`, default 10) and clean up older ones; pre-update and pre-restart snapshots are cleaned up the same way.
 
 ---
 
@@ -36,7 +36,9 @@ This is the same setup that runs our live server: the framework drives **hourly 
 
 ```bash
 cp .env.example .env      # edit: name, ports (defaults 15636/15637), SAVES_DIR, passwords
-./run.sh setup            # validate env, build image, install launchd agents (backup/restart/update)
+./run.sh setup            # validate env + SAVES_DIR wizard
+./run.sh schedule         # install launchd agents (backup / restart / hourly update check)
+./run.sh build
 ./run.sh up
 ./run.sh logs
 ```
@@ -50,11 +52,11 @@ Compose default matches the running setup:
 - `15637/udp` — query port (server browser)
 - `15636/udp` — game port
 
-Both are configurable via `GAME_PORT` / `GAME_PORT_GAME` in `.env`.
+Both are configurable via `GAME_PORT` / `GAME_PORT_GAME` in `.env`. Note: these map **host:container** — keep them in sync with the server ports in `data/server-files/enshrouded_server.json` (`ENSHROUDED_QUERY_PORT`/`ENSHROUDED_GAME_PORT`, template defaults 15637/15636). Changing the host map alone makes the server unreachable.
 
 ## Automation (macOS LaunchAgents, gui domain, no sudo)
 
-Installed by `./run.sh setup` (and re-runnable):
+Installed by `./run.sh schedule` (and re-runnable):
 
 | Job | Label | Schedule | Behaviour |
 |---|---|---|---|
@@ -124,7 +126,7 @@ The compose file sets `WINEESYNC=0`, `WINEFSYNC=0`, `WINE_DISABLE_WRITE_WATCH=1`
 The payload must contain `steamclient64.dll`, `tier0_s64.dll`, `vstdlib_s64.dll`, `steam_api64.dll` in `./data/server-files` (the updater keeps them aligned after every depot pull).
 
 ### No useful runtime output
-`./run.sh logs` (captured in `./logs/runtime.log`) and `./data/server-files/enshrouded_container_runtime.log`.
+`./run.sh logs` and `./data/server-files/enshrouded_container_runtime.log` (the launchd job transcripts live in `./logs/`).
 
 ### wineserver "not owned by you" after restart
 Keep the wine dirs as **named volumes** as shipped; do not convert them to bind mounts.

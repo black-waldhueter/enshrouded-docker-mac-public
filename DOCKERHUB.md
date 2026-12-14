@@ -32,6 +32,7 @@ Or run the workflow manually from GitHub Actions (workflow_dispatch).
 Set `IMAGE_NAME` in `.env` to the Hub image and skip the build:
 
 ```bash
-cp .env.example .env   # IMAGE_NAME=black-waldhueter/enshrouded-dedicated-mac-server:latest
-./run.sh up            # start.sh pulls the payload on first start
+cp .env.example .env                  # IMAGE_NAME=black-waldhueter/enshrouded-dedicated-mac-server:latest
+docker compose pull gameserver        # fetch the prebuilt image
+./run.sh up                           # start.sh pulls the payload on first start
 ```

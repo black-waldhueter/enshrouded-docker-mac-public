@@ -583,8 +583,12 @@ check_for_game_update() {
     fi
 
     if [ "${LATEST}" != "${KNOWN}" ]; then
-        printf '%s\n' "${LATEST}" > "${KNOWN_MANIFEST_FILE}"
+        # Referenz hier bewusst NICHT schreiben (14.12.): das Update-Post
+        # schreibt sie erst nach erfolgreichem Neustart. Sonst versickert
+        # ein Update, wenn ein vorangegangener check-update die Referenz
+        # schon weiterschreibt oder Backup/Start scheitern.
         log "NEUER MANIFEST-STAND ERKANNT: ${KNOWN} -> ${LATEST}"
+        LATEST_DETECTED="${LATEST}"
         return 0
     fi
 
@@ -659,6 +663,9 @@ cmd_update() {
     # Neu starten - Spiel-Update zieht beim Start
     log "Starte Server neu (Spiel-Update läuft beim Start)..."
     start_server_verified
+
+    # Referenz erst NACH erfolgreichem Neustart fortschreiben (14.12.)
+    [ -n "${LATEST_DETECTED:-}" ] && printf '%s\n' "${LATEST_DETECTED}" > "${KNOWN_MANIFEST_FILE}"
 
     cmd_prune_backups
     log "Update abgeschlossen. Server läuft wieder."

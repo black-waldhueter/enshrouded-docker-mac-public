@@ -1,5 +1,9 @@
-data/
-logs/
-*.log
 .git
-.gitignore
+.github
+data
+logs
+backups
+.env
+*.tgz
+*.tar.gz
+.DS_Store

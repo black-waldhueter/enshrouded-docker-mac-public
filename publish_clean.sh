@@ -20,6 +20,7 @@ PUBLISH_PATHS=(
   "branding"
   "cleanup_project.sh"
   "checkpoint.sh"
+  "publish_clean.sh"
   "run.sh"
   "CHECKPOINTS.md"
   "DOCKERHUB.md"
