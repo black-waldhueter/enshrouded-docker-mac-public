@@ -2,8 +2,6 @@
 
 A community Docker setup to run the **Windows Enshrouded Dedicated Server** on Apple Silicon (M1/M2/M3/M4) via Wine.
 
-Project identity proposal: **Black Waldhueter**.
-
 ---
 
 ## Important Disclaimer
@@ -40,10 +38,20 @@ Enshrouded dedicated hosting on Apple Silicon is hard because the server payload
 - `Dockerfile` → runtime image (Wine server launcher)
 - `Dockerfile.depotdownloader` → update image (download dedicated payload)
 - `docker-compose.yml` → services + volumes + ports
-- `scripts/start.sh` → runtime bootstrap + Steamworks prep
+- `docker-compose.image.yml` → prebuilt-image variant (no local build)
+- `scripts/start.sh` → runtime bootstrap, Steamworks prep, optional `.env` overrides
 - `scripts/update.sh` → payload update + Steam runtime DLL checks
+- `scripts/update_check.sh` → daily update check (restart only if payload changed)
+- `scripts/backup.sh` → persistent-data backup (retention `KEEP_MAX`, default 5)
+- `scripts/healthcheck.sh` → container + Steam-connect health signals
+- `install_schedules.sh` / `uninstall_schedules.sh` → install/remove launchd schedules
+- `checkpoint.sh` → git tag + source snapshot (see CHECKPOINTS.md)
+- `publish_clean.sh` / `cleanup_project.sh` → publishing helpers
+- `launchd/` → macOS launchd plists (backup every 2 h via `StartInterval 7200`, update check daily 03:00)
+- `.github/workflows/dockerhub.yml` → Docker Hub image build & push
 - `run.sh` → operational helper commands
-- `logs/` → host-side command logs
+- `CHECKPOINTS.md`, `DOCKERHUB.md`, `MAINTENANCE.md` → background docs
+- `logs/` → host-side command + launchd logs (git-ignored)
 - `data/server/enshrouded_container_runtime.log` → runtime stdout/stderr capture (also visible via `./run.sh logs`)
 
 ---
@@ -61,7 +69,7 @@ cp .env.example .env
 
 ## Configure server name / slots / passwords via .env
 
-The repo ships a default `./data/server/enshrouded_server.json`.
+The `./data/server/enshrouded_server.json` is **not committed** in this repo — it is provisioned by the official server payload when you run `./run.sh update`.
 
 At container start, `scripts/start.sh` will **optionally overwrite** selected fields in that JSON from environment variables (only when the value is non-empty).
 
@@ -109,9 +117,9 @@ docker compose -f docker-compose.image.yml up -d
 docker compose -f docker-compose.image.yml logs -f --tail=200 enshrouded
 ```
 
-Docker Hub images:
-- `black-waldhuerter/enshrouded-dedicated-mac-server:latest`
-- `black-waldhuerter/dedicated-mac-updater:latest`
+Docker Hub images (published via the `dockerhub.yml` workflow once credentials are configured):
+- `black-waldhueter/enshrouded-dedicated-mac-server:latest`
+- `black-waldhueter/dedicated-mac-updater:latest`
 
 ---
 
@@ -180,7 +188,7 @@ If you see Steam init / client directory errors:
 
 ### No useful runtime output
 Check:
-- `./logs/runtime.log`
+- `./logs/launchd-backup.log`, `./logs/launchd-updatecheck.log` (schedule output)
 - `./data/server/enshrouded_container_runtime.log`
 
 ---

@@ -5,12 +5,12 @@ This repo can publish two images to Docker Hub using GitHub Actions.
 ## Images
 
 - Runtime (Wine, server launcher):
-  - `black-waldhuerter/enshrouded-dedicated-mac-server:<tag>`
-  - `black-waldhuerter/enshrouded-dedicated-mac-server:latest`
+  - `black-waldhueter/enshrouded-dedicated-mac-server:<tag>`
+  - `black-waldhueter/enshrouded-dedicated-mac-server:latest`
 
 - Updater (DepotDownloader):
-  - `black-waldhuerter/dedicated-mac-updater:<tag>`
-  - `black-waldhuerter/dedicated-mac-updater:latest`
+  - `black-waldhueter/dedicated-mac-updater:<tag>`
+  - `black-waldhueter/dedicated-mac-updater:latest`
 
 ## GitHub repo settings
 

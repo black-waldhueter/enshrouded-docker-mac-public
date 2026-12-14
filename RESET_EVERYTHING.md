@@ -6,16 +6,15 @@ Open GitHub in your browser:
 
 (We can’t reliably do this automatically without risking mistakes.)
 
-## 1) Clean local git state (two possible folders)
-Run:
+## 1) Clean local git state
+
+Runtime data (`data/`, `logs/`) contains savegames and credentials — move them away first if you still need them. Then:
 
 ```bash
-bash ./reset_local_git_everywhere.sh
+rm -rf .git
 ```
 
-This will:
-- remove/backup any `.git` folders
-- remove `logs/` and `data/` folders (local runtime only)
+Runtime data is never committed (see `.gitignore`), so normally only `.git` needs to go for a fresh publish. Delete `data/`/`logs/` yourself only if you want an empty runtime.
 
 ## 2) Publish ONLY project files
 Run:
@@ -26,7 +25,7 @@ bash ./publish_clean.sh
 
 It will:
 - prompt for your token (hidden input)
-- create the repo via GitHub API (if missing)
+- create the repo via GitHub API (if missing, using `DEFAULT_REPO` from the script)
 - commit only the whitelisted project files
 - push to GitHub
 - remove any token-bearing remote afterwards

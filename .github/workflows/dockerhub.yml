@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 env:
-  RUNTIME_IMAGE: black-waldhuerter/enshrouded-dedicated-mac-server
-  UPDATER_IMAGE: black-waldhuerter/dedicated-mac-updater
+  RUNTIME_IMAGE: black-waldhueter/enshrouded-dedicated-mac-server
+  UPDATER_IMAGE: black-waldhueter/dedicated-mac-updater
 
 jobs:
   build:
