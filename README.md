@@ -50,7 +50,7 @@ Enshrouded dedicated hosting on Apple Silicon is hard because the server payload
 - `launchd/` → macOS launchd plists (backup every 2 h via `StartInterval 7200`, update check daily 03:00)
 - `.github/workflows/dockerhub.yml` → Docker Hub image build & push
 - `run.sh` → operational helper commands
-- `CHECKPOINTS.md`, `DOCKERHUB.md`, `MAINTENANCE.md` → background docs
+- `CHECKPOINTS.md`, `DOCKERHUB.md`, `MAINTENANCE.md`, `RESET_EVERYTHING.md` → background docs
 - `logs/` → host-side command + launchd logs (git-ignored)
 - `data/server/enshrouded_container_runtime.log` → runtime stdout/stderr capture (also visible via `./run.sh logs`)
 
@@ -84,9 +84,8 @@ nano .env
 
 - `ENSHROUDED_SERVER_NAME`
 - `ENSHROUDED_SERVER_SLOTS`
-- `ENSHROUDED_PORT_QUERY` (optional, also used as fallback for `ENSHROUDED_QUERY_PORT`)
-- `ENSHROUDED_PORT_GAME` (optional)
-- `ENSHROUDED_QUERY_PORT`
+- `ENSHROUDED_SERVER_NAME`, `ENSHROUDED_SERVER_SLOTS` → overrides fields in `data/server/enshrouded_server.json` at startup
+- `ENSHROUDED_PORT_QUERY` / `ENSHROUDED_PORT_GAME` → UDP port mapping in `docker-compose.yml` (not server.json fields; `ENSHROUDED_PORT_QUERY` is also used as fallback for `ENSHROUDED_QUERY_PORT` inside server.json)
 - `ENSHROUDED_PASSWORD_ADMIN`
 - `ENSHROUDED_PASSWORD_FRIEND`
 - `ENSHROUDED_PASSWORD_GUEST`
@@ -188,6 +187,7 @@ If you see Steam init / client directory errors:
 
 ### No useful runtime output
 Check:
+- `./logs/runtime.log` (captured `./run.sh logs` output)
 - `./logs/launchd-backup.log`, `./logs/launchd-updatecheck.log` (schedule output)
 - `./data/server/enshrouded_container_runtime.log`
 

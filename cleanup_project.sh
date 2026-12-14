@@ -16,11 +16,12 @@ OUT="$LOGDIR/cleanup-project-$TS.log"
 
   echo "[2/6] Remove one-shot run leftovers"
   docker ps -a --format '{{.Names}}' \
-    | grep -E '^enshrouded-docker-macmini-public-enshrouded-run-' \
+    | grep -E '^enshrouded-docker-macmini-public-enshrouded-run-|^enshrouded-docker-mac-public-enshrouded-run-|^option-a-wine64-enshrouded-run-' \
     | xargs -r docker rm -f || true
 
   echo "[3/6] Remove fixed-name container if present"
   docker rm -f enshrouded-m4 2>/dev/null || true
+  docker rm -f enshrouded-mac 2>/dev/null || true
 
   echo "[4/6] Remove dangling images/cache"
   docker image prune -f || true

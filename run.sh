@@ -69,7 +69,7 @@ case "$cmd" in
     } | tee -a "$LOGDIR/status.log"
     ;;
   clean)
-    docker ps -a --format '{{.Names}}' | grep -E '^enshrouded-docker-macmini-public-enshrouded-run-|^option-a-wine64-enshrouded-run-' | xargs -r docker rm -f \
+    docker ps -a --format '{{.Names}}' | grep -E '^enshrouded-docker-macmini-public-enshrouded-run-|^enshrouded-docker-mac-public-enshrouded-run-|^option-a-wine64-enshrouded-run-|^enshrouded-m4$|^enshrouded-mac$' | xargs -r docker rm -f \
       2>&1 | tee -a "$LOGDIR/clean.log"
     ;;
   all)
