@@ -13,7 +13,13 @@ official Enshrouded server inside a sealed container (Windows server code + Wine
 translation layer). Once started, it updates itself, saves your world automatically, and
 restarts itself every night to stay fresh.
 
+**Part 1 of this guide (Steps 1–6) gets you playing. Part 2 turns that into the
+recommended long-term setup** — settings, synced worlds, verification, and the jobs
+that run by themselves.
+
 ---
+
+# Part 1 — From zero to playing
 
 ## Before you start — 3 things to check
 
@@ -21,13 +27,11 @@ restarts itself every night to stay fresh.
 Top-right of your screen (menu bar): a blue **whale icon** means Docker is running — skip to *Step 3*.
 
 **2. Are you on an Apple Silicon Mac?**
- Logo → "About This Mac" → "Chip" should read **Apple M1/M2/M3/M4**.
+Apple logo → "About This Mac" → "Chip" should read **Apple M1/M2/M3/M4**.
 
 **3. Ports to remember (no changes needed):**
 `15637/udp` is the join/game port, `15636/udp` is the query port. Both are set up
 for you — you only need these numbers later, when friends connect.
-
----
 
 ## Step 1 — Install Docker Desktop (5 minutes)
 
@@ -47,8 +51,6 @@ for you — you only need these numbers later, when friends connect.
 > Why: the server runs Windows-style code from a Linux box; Rosetta lets your
 > Silicon Mac translate it. Without this switch the server cannot start.
 
----
-
 ## Step 2 — Open the Terminal
 
 **What is the Terminal?** A window where you give the Mac direct text commands.
@@ -58,9 +60,7 @@ You paste, you mostly don't type.
 2. The window shows a line ending in `$` or `%`.
 
 **How to paste a command box:** copy the grey box from this guide, click into the
-Terminal, paste with **⌘ + V**, press **Enter**. Wait for it to finish before the next box.
-
----
+Terminal, paste with **⌘ + V**, press **Enter**. Wait before the next box.
 
 ## Step 3 — Download the server project (1 minute)
 
@@ -81,8 +81,6 @@ cp .env.example .env
 **Check it worked:** type `ls` + Enter — you should see
 `Dockerfile`, `docker-compose.yml`, `run.sh`, `.env`. Continue below.
 
----
-
 ## Step 4 — Name your server and set passwords (2 minutes)
 
 ```bash
@@ -101,11 +99,9 @@ ENSHROUDED_PASSWORD_FRIEND=your-player-password
 
 - **FRIEND** password = what your players type when they join.
 - **ADMIN** password = yours, for the in-game admin commands.
-- Everything else stays as-is (empty = sensible defaults).
+- Everything else stays as-is (empty = sensible defaults, Part 2 fills the favourites).
 
 **Save:** **Ctrl + O**, **Enter**. **Leave:** **Ctrl + X**.
-
----
 
 ## Step 5 — Start your server
 
@@ -122,15 +118,12 @@ Copy this box, paste, **Enter**:
 
 ```
 LogNet: Name:GameNetDriver ... IpNetDriver listening on port 15637
-[INFO] Enshrouded server level seed is...
 [INFO] Hosting game resuming...
 ```
 
 Leave the log view with **Ctrl + C** — the server keeps running.
 
 > The first start downloads the game server (~2 GB). Take a break while it fills.
-
----
 
 ## Step 6 — Play
 
@@ -155,39 +148,87 @@ your public IP + `:15637`.
 
 ---
 
+# Part 2 — Recommended setup (what we run in production)
+
+## Step 7 — Move the world to a synced folder
+
+Out of the box the world saves into the project folder (`data/saves`). Recommended:
+a folder your Mac syncs (iCloud/backup tool):
+
+```bash
+./run.sh setup
+```
+
+- `[1]` default `~/Documents/Docker/Dedicated Server/Enshrouded_<name>` — iCloud-synced.
+- `[2]` custom path — e.g. your synced iCloud Documents area (quote it if it has spaces).
+- `[3]` project-internal — no sync.
+
+Then `./run.sh down && ./run.sh up` once to run the server from the new location.
+
+> Don't put the project folder itself into `~/Documents` (macOS protects it — the
+> scheduled jobs would fail). Worlds in Documents are fine and get the iCloud bonus.
+
+## Step 8 — The settings card, full version
+
+Edit `.env` (`nano .env`) — the full recommended card:
+
+| Key | Recommended | In plain words |
+|---|---|---|
+| `ENSHROUDED_SERVER_NAME` | your realm name | what players see when joining |
+| `ENSHROUDED_PASSWORD_FRIEND` | a password | what players type to join |
+| `ENSHROUDED_PASSWORD_ADMIN` | a password | your admin group access |
+| `SAVES_DIR` | your synced folder (Step 7) | where the worlds live |
+| `UPDATE_CHECK_HOURS` | `1` | hourly check-first update |
+| `MEMORY_LIMIT=12G` + `MEMORY_RESERVATION=4G` | defaults | both world regions stream |
+| `ENSHROUDED_PORT_QUERY`/`ENSHROUDED_PORT_GAME` | leave empty | defaults 15637/15636 |
+
+## Step 9 — Verify your server, like we do
+
+`./run.sh logs` — a healthy boot contains, in order:
+
+```
+DepotDownloader OK (… for depot 443032)
+LogInit: Engine Version: 5.8.2-…+++exilesenhanced+legacy_fls
+LogNet: Name:GameNetDriver … IpNetDriver … listening on port 15637
+[INFO] Hosting game resuming...
+```
+
+Then the **join test** from another device (Step 6). Full circle.
+
+## Step 10 — Game rules and server options
+
+Two places, two jobs:
+
+**1. Everything in `.env` (Step 8):** server name, FRIEND/ADMIN/GUEST/VISITOR
+passwords, slots, ports. Applied at every start.
+
+**2. Game rules** (day cycle, XP, hunger, durability, …) live in the server file
+`data/server-files/enshrouded_server.json`, block `"GameSettings"`. Beginners way:
+
+1. Stop the server: `./run.sh down`
+2. Double-click `data/server-files/enshrouded_server.json` (open with TextEdit).
+3. Find the `"GameSettings"` block and change values — keep quotes and commas.
+4. Start again: `./run.sh up`
+
+Alternatively a local `data/server/enshrouded.env` file is applied on start for
+variables not already set by Docker/compose.
+
 ## What runs automatically now
 
 | Every hour | Nightly 04:30 | Nightly 05:30 |
 |---|---|---|
 | Checks for game updates. New build → update + restart. No update → nothing. | Server restart to keep things fresh. | World save backup into the project folder. |
 
-## Everyday commands (cheat sheet)
+## Uninstall (clean, if you ever need it)
 
-| You want to… | Type this |
-|---|---|
-| Watch the server | `./run.sh logs` |
-| Stop / start | `./run.sh down` / `./run.sh up` |
-| Check for a game update right now | `./run.sh update` |
-| List backups | `./run.sh backups` |
+```bash
+./run.sh down           # stop container
+./run.sh unschedules    # remove the automatic jobs
+```
 
----
-
-## Custom settings, in beginners' steps
-
-Server name, passwords and slots: edit `.env` (Step 4) and run
-`./run.sh restart` to apply.
-
-Game rules (day length, XP, hunger, …) and further server options live in the
-file `data/server/enshrouded_server.json`. Beginners way:
-
-1. Stop the server first: `./run.sh down`
-2. Open `data/server/enshrouded_server.json` in a text editor (double-click works
-   if you open it with TextEdit).
-3. Find the `"GameSettings"` block and change values — keep the quotes and commas.
-4. Start again: `./run.sh up`
-
-Fields the container manages for you from `.env` (name, group passwords, slots,
-ports) are overwritten at every start — all other values in the JSON are yours.
+Keep `${SAVES_DIR}` — it holds your worlds. The Wine prefix and Steam client live in
+Docker **named volumes** (`wineprefix_data`, `steamclient_data`) — deleting them just
+forces a fresh prefix next start (safe, only slower).
 
 ## If something goes wrong
 
@@ -196,7 +237,7 @@ ports) are overwritten at every start — all other values in the JSON are yours
 | `docker: command not found` | Start Docker Desktop (whale icon). |
 | `port is already allocated` | Server probably already up — try joining first. |
 | Download is slow | The payload is ~2 GB; wait. |
-| Wine/virtualization errors | Check the Rosetta setting from Step 1.5. |
+| Wine/virtualization errors | Check the Rosetta setting from Step 1. |
 | Any red text you don't understand | Copy the last 10 lines of `./run.sh logs` into an issue on the project's GitHub page. |
 
 Have fun in Embervale. 🕯️
