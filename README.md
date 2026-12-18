@@ -34,6 +34,8 @@ This is the same setup that runs our live server: the framework drives **hourly 
 
 ## Quick start
 
+**Beginner walkthrough — every click explained:** **[QUICKSTART.md](QUICKSTART.md)** — from a plain Mac to a running server, no prior knowledge needed.
+
 ```bash
 cp .env.example .env      # edit: name, ports (defaults 15636/15637), SAVES_DIR, passwords
 ./run.sh setup            # validate env + SAVES_DIR wizard
